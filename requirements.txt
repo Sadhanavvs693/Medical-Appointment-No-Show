@@ -6,3 +6,4 @@ scipy
 statsmodels
 joblib
 streamlit
+scikit-learn==1.9.1
