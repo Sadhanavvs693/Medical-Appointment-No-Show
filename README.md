@@ -285,7 +285,7 @@ streamlit run app.py
 
 ---
 
-# 6. Repository Structure
+# 5. Repository Structure
 
 ```text
 Medical-Appointment-No-Show/
@@ -321,7 +321,7 @@ The original raw dataset is not included in the public repository.
 
 ---
 
-# 7. Technologies Used
+# 6. Technologies Used
 
 - Python
 - Pandas
@@ -336,7 +336,7 @@ The original raw dataset is not included in the public repository.
 
 ---
 
-# 8. Key Skills Demonstrated
+# 7. Key Skills Demonstrated
 
 ### Data Analysis
 
@@ -398,7 +398,7 @@ The original raw dataset is not included in the public repository.
 
 ---
 
-# 9. Important Limitations
+# 8. Important Limitations
 
 - The dataset represents a historical period from 2020 to 2021.
 - Historical patterns may not represent current healthcare demand.
@@ -412,7 +412,7 @@ The original raw dataset is not included in the public repository.
 
 ---
 
-# 10. Conclusion
+# 9. Conclusion
 
 This project demonstrates an end-to-end Data Science workflow, starting with historical healthcare appointment data and progressing through data preparation, statistical analysis, machine learning, demand forecasting, business analytics, and deployment.
 
