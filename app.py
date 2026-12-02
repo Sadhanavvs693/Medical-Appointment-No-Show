@@ -14,7 +14,7 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 # =========================================================
 
 st.set_page_config(
-    page_title="Healthcare Analytics Dashboard",
+    page_title="Medical Appointment No-Show Prediction & Demand Forecasting",
     page_icon="🏥",
     layout="wide"
 )
@@ -30,13 +30,13 @@ PREPROCESSOR_PATH = BASE_DIR / "models" / "medical_no_show_preprocessor.pkl"
 
 
 # =========================================================
-# 2. CUSTOM SIDEBAR NAVIGATION
+# 2. SIDEBAR NAVIGATION
 # =========================================================
 
 st.sidebar.markdown(
     """
     <h2 style="color:#1769AA; margin-bottom:0;">
-        🏥 Healthcare Analytics
+        🏥 Medical Analytics
     </h2>
     <p style="color:gray; margin-top:4px;">
         No-Show & Demand Intelligence
@@ -53,8 +53,7 @@ pages = [
     "No Show Prediction",
     "No Show Analysis",
     "Demand Analysis",
-    "Demand Forecasting",
-    "Resource Planning"
+    "Demand Forecasting"
 ]
 
 page_icons = {
@@ -62,8 +61,7 @@ page_icons = {
     "No Show Prediction": "🔍",
     "No Show Analysis": "📊",
     "Demand Analysis": "📅",
-    "Demand Forecasting": "📈",
-    "Resource Planning": "🏥"
+    "Demand Forecasting": "📈"
 }
 
 selected_page = st.sidebar.radio(
@@ -74,7 +72,7 @@ selected_page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-st.sidebar.caption("Healthcare Operations & Resource Management")
+st.sidebar.caption("🏥 Medical Appointment Analytics")
 
 
 # =========================================================
@@ -83,6 +81,7 @@ st.sidebar.caption("Healthcare Operations & Resource Management")
 
 @st.cache_data
 def load_main_data():
+
     df = pd.read_csv(DATA_PATH)
 
     df["appointment_date_continuous"] = pd.to_datetime(
@@ -94,6 +93,7 @@ def load_main_data():
 
 @st.cache_data
 def load_forecasting_data():
+
     demand = pd.read_csv(DEMAND_PATH)
     comparison = pd.read_csv(COMPARISON_PATH)
 
@@ -117,6 +117,7 @@ def load_forecasting_data():
 
 @st.cache_resource
 def load_model_files():
+
     model = joblib.load(MODEL_PATH)
     preprocessor = joblib.load(PREPROCESSOR_PATH)
 
@@ -124,6 +125,7 @@ def load_model_files():
 
 
 def check_main_data():
+
     if not DATA_PATH.exists():
         st.error(
             "Medical appointment dataset not found. "
@@ -131,7 +133,12 @@ def check_main_data():
         )
         return None
 
-    return load_main_data()
+    try:
+        return load_main_data()
+
+    except Exception as error:
+        st.error(f"Could not load the dataset: {error}")
+        return None
 
 
 # =========================================================
@@ -140,21 +147,19 @@ def check_main_data():
 
 def show_home():
 
-    st.title("🏥 Healthcare Analytics Dashboard")
+    st.title(
+        "🏥 Medical Appointment No-Show Prediction & Demand Forecasting"
+    )
 
     st.write(
         """
         An interactive dashboard for understanding medical appointment
-        no-shows, historical demand patterns, demand forecasting and
-        healthcare resource planning.
+        no-shows, analysing historical demand patterns and exploring
+        appointment demand forecasts.
         """
     )
 
     st.divider()
-
-    if not DATA_PATH.exists():
-        st.error("Medical appointment dataset not found.")
-        return
 
     df = check_main_data()
 
@@ -205,28 +210,23 @@ def show_home():
     col1, col2 = st.columns(2)
 
     with col1:
+
         with st.container(border=True):
             st.subheader("🔍 No-Show Prediction")
             st.write(
                 "Estimate the likelihood of a patient missing "
-                "a medical appointment using the trained ML model."
+                "a scheduled appointment."
             )
 
         with st.container(border=True):
             st.subheader("📅 Demand Analysis")
             st.write(
-                "Explore daily, weekly and monthly appointment "
-                "demand patterns."
-            )
-
-        with st.container(border=True):
-            st.subheader("🏥 Resource Planning")
-            st.write(
-                "Explore specialty-level and weekday appointment "
-                "demand to support resource planning."
+                "Explore daily, weekly, monthly and specialty-level "
+                "appointment demand."
             )
 
     with col2:
+
         with st.container(border=True):
             st.subheader("📊 No-Show Analysis")
             st.write(
@@ -249,10 +249,9 @@ def show_home():
 
         st.write(
             """
-            Analyze medical appointment records to understand and
+            Analyse medical appointment records to understand and
             predict patient no-shows, examine appointment demand
-            patterns and explore how historical insights can support
-            healthcare operations.
+            patterns and explore historical demand forecasting.
             """
         )
 
@@ -261,8 +260,8 @@ def show_home():
         st.write(
             """
             - Total records: 109,593
-            - Features: 26
-            - Domain: Healthcare Operations & Resource Management
+            - Original features: 26
+            - Domain: Healthcare Appointment Analytics
             - Dataset period: January 2020 – May 2021
             """
         )
@@ -305,6 +304,7 @@ def show_no_show_prediction():
 
     try:
         model, preprocessor = load_model_files()
+
     except Exception as error:
         st.error(f"Could not load model files: {error}")
         return
@@ -330,6 +330,7 @@ def show_no_show_prediction():
         col1, col2, col3 = st.columns(3)
 
         with col1:
+
             specialty = st.selectbox(
                 "Medical Specialty",
                 specialty_options
@@ -348,6 +349,7 @@ def show_no_show_prediction():
             )
 
         with col2:
+
             disability = st.selectbox(
                 "Disability",
                 ["intellectual", "motor", "Unknown"]
@@ -360,6 +362,7 @@ def show_no_show_prediction():
             )
 
         with col3:
+
             hypertension = st.selectbox(
                 "Hypertension",
                 [0, 1],
@@ -378,6 +381,7 @@ def show_no_show_prediction():
         col1, col2, col3 = st.columns(3)
 
         with col1:
+
             appointment_shift = st.selectbox(
                 "Appointment Shift",
                 ["morning", "afternoon"]
@@ -391,6 +395,7 @@ def show_no_show_prediction():
             )
 
         with col2:
+
             appointment_year = st.selectbox(
                 "Appointment Year",
                 [2020, 2021]
@@ -402,6 +407,7 @@ def show_no_show_prediction():
             )
 
         with col3:
+
             appointment_day = st.slider(
                 "Appointment Day",
                 min_value=1,
@@ -424,6 +430,7 @@ def show_no_show_prediction():
         col1, col2, col3 = st.columns(3)
 
         with col1:
+
             alcoholism = st.selectbox(
                 "Alcoholism",
                 [0, 1],
@@ -437,6 +444,7 @@ def show_no_show_prediction():
             )
 
         with col2:
+
             scholarship = st.selectbox(
                 "Scholarship",
                 [0, 1],
@@ -450,6 +458,7 @@ def show_no_show_prediction():
             )
 
         with col3:
+
             rainy_day_before = st.selectbox(
                 "Rainy Day Before",
                 [0, 1],
@@ -468,6 +477,7 @@ def show_no_show_prediction():
         col1, col2, col3 = st.columns(3)
 
         with col1:
+
             rain_intensity = st.selectbox(
                 "Rain Intensity",
                 ["no_rain", "weak", "moderate", "heavy"]
@@ -481,6 +491,7 @@ def show_no_show_prediction():
             )
 
         with col2:
+
             heat_intensity = st.selectbox(
                 "Heat Intensity",
                 ["mild", "cold", "warm", "heavy_cold", "heavy_warm"]
@@ -494,6 +505,7 @@ def show_no_show_prediction():
             )
 
         with col3:
+
             max_temp_day = st.number_input(
                 "Maximum Temperature",
                 min_value=8.0,
@@ -577,6 +589,7 @@ def show_no_show_prediction():
         }
 
         try:
+
             input_df = pd.DataFrame([input_data])
 
             transformed_data = preprocessor.transform(input_df)
@@ -586,13 +599,13 @@ def show_no_show_prediction():
 
             classes = list(model.classes_)
 
-            no_show_probability = probabilities[
-                classes.index(1)
-            ] if 1 in classes else 0
+            no_show_probability = (
+                probabilities[classes.index(1)] if 1 in classes else 0
+            )
 
-            attended_probability = probabilities[
-                classes.index(0)
-            ] if 0 in classes else 0
+            attended_probability = (
+                probabilities[classes.index(0)] if 0 in classes else 0
+            )
 
             st.divider()
             st.subheader("Prediction Result")
@@ -681,7 +694,6 @@ def show_no_show_analysis():
     col4.metric("No-Show Rate", f"{no_show_rate:.2f}%")
 
     st.divider()
-
     st.subheader("1. Attendance Distribution")
 
     attendance_counts = (
@@ -705,7 +717,6 @@ def show_no_show_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("2. No-Show Rate by Gender")
 
     gender_data = (
@@ -735,6 +746,7 @@ def show_no_show_analysis():
 
     st.plotly_chart(fig, use_container_width=True)
 
+    st.divider()
     st.subheader("3. No-Show Rate by Age Group")
 
     age_data = (
@@ -765,7 +777,6 @@ def show_no_show_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("4. No-Show Rate by Specialty")
 
     specialty_data = (
@@ -802,7 +813,6 @@ def show_no_show_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("5. No-Show Rate by SMS Reminder")
 
     sms_data = (
@@ -838,7 +848,6 @@ def show_no_show_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("6. No-Show Rate by Appointment Shift")
 
     shift_data = (
@@ -944,13 +953,9 @@ def show_demand_analysis():
     col4.metric("Maximum Daily Demand", f"{maximum_daily_demand:,}")
 
     st.divider()
-
     st.subheader("3. Daily Appointment Demand")
 
-    daily_chart = (
-        daily_demand
-        .reset_index(name="Appointments")
-    )
+    daily_chart = daily_demand.reset_index(name="Appointments")
 
     fig = px.line(
         daily_chart,
@@ -966,7 +971,6 @@ def show_demand_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("4. Weekly Appointment Demand")
 
     weekly_demand = (
@@ -990,7 +994,6 @@ def show_demand_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("5. Monthly Appointment Demand")
 
     monthly_demand = (
@@ -1014,7 +1017,6 @@ def show_demand_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("6. Appointment Demand by Specialty")
 
     specialty_demand = (
@@ -1038,7 +1040,6 @@ def show_demand_analysis():
     st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-
     st.subheader("7. Appointment Demand by Weekday")
 
     filtered_df["weekday"] = (
@@ -1118,17 +1119,25 @@ def show_demand_forecasting():
         )
         return
 
-    demand, comparison = load_forecasting_data()
+    try:
+        demand, comparison = load_forecasting_data()
+
+    except Exception as error:
+        st.error(f"Could not load forecasting data: {error}")
+        return
+
+    if demand.empty:
+        st.warning("The historical demand dataset is empty.")
+        return
 
     st.divider()
-
     st.subheader("1. Historical Daily Demand")
 
     col1, col2, col3 = st.columns(3)
 
     col1.metric(
         "Historical Appointments",
-        f"{demand['appointment_count'].sum():,}"
+        f"{demand['appointment_count'].sum():,.0f}"
     )
 
     col2.metric(
@@ -1138,7 +1147,7 @@ def show_demand_forecasting():
 
     col3.metric(
         "Maximum Daily Demand",
-        f"{demand['appointment_count'].max():,}"
+        f"{demand['appointment_count'].max():,.0f}"
     )
 
     fig_history = px.line(
@@ -1155,7 +1164,6 @@ def show_demand_forecasting():
     st.plotly_chart(fig_history, use_container_width=True)
 
     st.divider()
-
     st.subheader("2. 30-Day Appointment Demand Forecast")
 
     st.write(
@@ -1164,6 +1172,7 @@ def show_demand_forecasting():
     )
 
     try:
+
         daily_series = demand["appointment_count"].astype(float)
 
         sarima_model = SARIMAX(
@@ -1283,7 +1292,6 @@ def show_demand_forecasting():
         )
 
     st.divider()
-
     st.subheader("3. Forecasting Model Comparison")
 
     st.write(
@@ -1333,7 +1341,6 @@ def show_demand_forecasting():
         st.plotly_chart(fig_rmse, use_container_width=True)
 
     st.divider()
-
     st.subheader("5. Forecasting Observations")
 
     st.info(
@@ -1363,7 +1370,7 @@ def show_demand_forecasting():
         The dataset ends on May 12, 2021. Therefore, the 30-day
         forecast represents dates after May 12, 2021, not current
         demand in 2026. Treat it as an experimental forecast, not
-        a reliable current healthcare staffing estimate.
+        a reliable current healthcare demand estimate.
         """
     )
 
@@ -1374,265 +1381,7 @@ def show_demand_forecasting():
 
 
 # =========================================================
-# 9. RESOURCE PLANNING
-# =========================================================
-
-def show_resource_planning():
-
-    st.title("🏥 Healthcare Resource Planning")
-
-    st.write(
-        "Explore appointment demand across medical specialties "
-        "and weekdays to support healthcare resource planning."
-    )
-
-    df = check_main_data()
-
-    if df is None:
-        return
-
-    df = df.copy()
-
-    df["specialty"] = (
-        df["specialty"]
-        .fillna("Unknown")
-        .astype(str)
-    )
-
-    st.divider()
-
-    st.subheader("1. Select Analysis Period")
-
-    min_date = df["appointment_date_continuous"].min().date()
-    max_date = df["appointment_date_continuous"].max().date()
-
-    selected_dates = st.date_input(
-        "Appointment date range",
-        value=(min_date, max_date),
-        min_value=min_date,
-        max_value=max_date
-    )
-
-    if not isinstance(selected_dates, (tuple, list)) or len(selected_dates) != 2:
-        st.info("Please select both a start date and an end date.")
-        return
-
-    start_date, end_date = selected_dates
-
-    filtered_df = df[
-        df["appointment_date_continuous"].dt.date.between(
-            start_date, end_date
-        )
-    ].copy()
-
-    if filtered_df.empty:
-        st.warning("No appointments found for the selected period.")
-        return
-
-    st.divider()
-
-    st.subheader("2. Resource Planning Overview")
-
-    daily_demand = (
-        filtered_df.groupby("appointment_date_continuous")
-        .size()
-    )
-
-    specialty_demand = (
-        filtered_df.groupby("specialty")
-        .size()
-        .sort_values(ascending=False)
-    )
-
-    total_appointments = len(filtered_df)
-    average_daily_demand = daily_demand.mean()
-    highest_specialty = specialty_demand.idxmax()
-    highest_specialty_count = specialty_demand.max()
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Total Appointments",
-        f"{total_appointments:,}"
-    )
-
-    col2.metric(
-        "Average Daily Demand",
-        f"{average_daily_demand:,.1f}"
-    )
-
-    col3.metric(
-        "Highest-Demand Specialty",
-        highest_specialty,
-        help=f"{highest_specialty_count:,} appointments"
-    )
-
-    st.divider()
-
-    st.subheader("3. Appointment Demand by Specialty")
-
-    specialty_chart = (
-        filtered_df.groupby("specialty")
-        .size()
-        .reset_index(name="Appointments")
-        .sort_values("Appointments", ascending=True)
-    )
-
-    fig_specialty = px.bar(
-        specialty_chart,
-        x="Appointments",
-        y="specialty",
-        orientation="h",
-        title="Total Appointments by Medical Specialty",
-        labels={
-            "specialty": "Medical Specialty",
-            "Appointments": "Number of Appointments"
-        }
-    )
-
-    st.plotly_chart(
-        fig_specialty,
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.subheader("4. Appointment Demand by Weekday")
-
-    filtered_df["weekday"] = (
-        filtered_df["appointment_date_continuous"].dt.day_name()
-    )
-
-    weekday_order = [
-        "Monday", "Tuesday", "Wednesday",
-        "Thursday", "Friday", "Saturday", "Sunday"
-    ]
-
-    weekday_demand = (
-        filtered_df.groupby("weekday")
-        .agg(
-            Total_Appointments=("weekday", "size"),
-            Active_Days=("appointment_date_continuous", "nunique")
-        )
-        .reindex(weekday_order, fill_value=0)
-        .reset_index()
-    )
-
-    weekday_demand["Average Daily Demand"] = (
-        weekday_demand["Total_Appointments"] /
-        weekday_demand["Active_Days"].replace(0, 1)
-    )
-
-    fig_weekday = px.bar(
-        weekday_demand,
-        x="weekday",
-        y="Average Daily Demand",
-        title="Average Daily Appointments by Weekday",
-        labels={
-            "weekday": "Day of Week",
-            "Average Daily Demand": "Average Appointments per Day"
-        }
-    )
-
-    st.plotly_chart(
-        fig_weekday,
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.subheader("5. Daily Demand by Specialty")
-
-    selected_specialty = st.selectbox(
-        "Select a medical specialty",
-        sorted(filtered_df["specialty"].unique())
-    )
-
-    specialty_daily = (
-        filtered_df[
-            filtered_df["specialty"] == selected_specialty
-        ]
-        .groupby("appointment_date_continuous")
-        .size()
-        .reset_index(name="Appointments")
-    )
-
-    fig_daily = px.line(
-        specialty_daily,
-        x="appointment_date_continuous",
-        y="Appointments",
-        title=f"Daily Appointment Demand - {selected_specialty}",
-        labels={
-            "appointment_date_continuous": "Appointment Date",
-            "Appointments": "Number of Appointments"
-        }
-    )
-
-    st.plotly_chart(
-        fig_daily,
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.subheader("6. Resource Planning Summary")
-
-    summary = (
-        filtered_df.groupby("specialty")
-        .agg(
-            Total_Appointments=("specialty", "size"),
-            Active_Days=("appointment_date_continuous", "nunique")
-        )
-        .reset_index()
-    )
-
-    summary["Average_Daily_Demand"] = (
-        summary["Total_Appointments"] / summary["Active_Days"]
-    )
-
-    summary = summary.sort_values(
-        "Total_Appointments",
-        ascending=False
-    )
-
-    st.dataframe(
-        summary.round(2),
-        use_container_width=True,
-        hide_index=True
-    )
-
-    st.divider()
-
-    st.subheader("7. Planning Considerations")
-
-    st.info(
-        """
-        - Higher-demand specialties may require closer monitoring
-          of appointment capacity.
-        - Weekday demand patterns can support scheduling decisions.
-        - Specialty-level trends can help identify changing service demand.
-        - Historical appointment counts can inform preliminary
-          resource planning discussions.
-        """
-    )
-
-    st.warning(
-        """
-        **Limitation:** Appointment volume alone cannot determine
-        the number of doctors, nurses or other staff required.
-        Staff availability, appointment duration, service capacity
-        and staffing ratios would also be needed.
-        """
-    )
-
-    st.caption(
-        "Analysis is based on historical appointment records "
-        "and the selected date range."
-    )
-
-
-# =========================================================
-# 10. DISPLAY SELECTED PAGE
+# 9. DISPLAY SELECTED PAGE
 # =========================================================
 
 if selected_page == "Home":
@@ -1649,6 +1398,3 @@ elif selected_page == "Demand Analysis":
 
 elif selected_page == "Demand Forecasting":
     show_demand_forecasting()
-
-elif selected_page == "Resource Planning":
-    show_resource_planning()
