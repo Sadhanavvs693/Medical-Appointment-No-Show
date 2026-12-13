@@ -1,423 +1,279 @@
 # Medical Appointment No-Show Prediction & Demand Forecasting
 
-## Project Overview
+## 1. Project Overview
 
-This project analyzes historical medical appointment data to understand and predict patient no-shows and translate analytical findings into practical healthcare business use cases.
+This project focuses on predicting patient appointment no-shows and analysing hospital appointment demand using Machine Learning and Time Series Forecasting.
 
-The project combines:
+It combines predictive analytics, historical demand analysis, experimental forecasting, and resource planning in an interactive Streamlit dashboard.
 
-- Data cleaning and preprocessing
-- Exploratory Data Analysis (EDA)
-- Feature engineering
-- Statistical analysis and hypothesis testing
-- Machine Learning classification
-- Time-series demand analysis and forecasting
-- Healthcare business analytics
-- Interactive Streamlit dashboard development
+The objective is to help understand patient attendance patterns, identify potential no-shows, analyse appointment demand, and estimate resource requirements.
 
-The objective is to help healthcare organizations identify appointments at higher risk of no-show, understand historical appointment demand, and support better planning of staffing, resources, and appointment capacity.
+## 2. Project Objectives
 
-## Dataset
+- Analyse patient appointment attendance patterns.
+- Identify factors associated with missed appointments.
+- Predict the probability of a patient missing an appointment.
+- Analyse daily, monthly, and weekly appointment demand.
+- Compare multiple time series forecasting techniques.
+- Estimate hospital resource requirements using adjustable assumptions.
+- Present analytical results through an interactive dashboard.
 
-The original dataset contains **109,593 records and 26 columns**.
+## 3. Dataset Overview
 
-After removing 36 exact duplicate records, the cleaned analysis contains **109,557 appointments**.
+The project uses a medical appointment dataset containing patient and appointment-related information.
 
-The dataset includes information related to:
+| Description | Details |
+|---|---:|
+| Original records | 109,593 |
+| Duplicate records removed | 36 |
+| Final cleaned records | 109,557 |
+| Original features | 26 |
+| Cleaned features | 36 |
+| Appointment period | January 2020 – May 2021 |
+| No-show rate | 31.79% |
 
-- Patient demographics
-- Medical conditions
-- Appointment dates
-- Medical specialties
-- Locations
-- Weather conditions
+The dataset includes information such as:
+
+- Patient age and gender
+- Medical conditions and disabilities
+- Appointment date and time
+- Medical specialty
 - SMS reminders
-- Appointment attendance
+- Weather-related information
+- Patient attendance status
 
-The historical appointment dates range from **January 2020 to May 2021**.
+## 4. Data Preprocessing
 
-> The raw dataset is not publicly redistributed because it was provided for project and learning purposes.
+The following preprocessing activities were performed:
 
-## Project Workflow
+- Checked and handled missing values.
+- Identified and removed duplicate records.
+- Handled missing numerical and categorical information.
+- Created appointment-related date features.
+- Extracted appointment year, month, day, and weekday.
+- Created age groups and appointment time features.
+- Prepared categorical and numerical variables for machine learning.
 
-```text
-Raw Medical Appointment Data
-            |
-            v
-      Data Cleaning
-            |
-            v
- Exploratory Data Analysis
-            |
-            v
-    Feature Engineering
-            |
-            v
-   Statistical Analysis
-            |
-            v
-   Machine Learning
-            |
-            v
-  No-Show Risk Prediction
-            |
-            v
-    Demand Analysis
-            |
-            v
-  Time-Series Forecasting
-            |
-            v
-  Healthcare Business Cases
-            |
-            v
-   Streamlit Dashboard
-```
+## 5. No-Show Prediction
 
----
+### Machine Learning Model
 
-# 1. Machine Learning — No-Show Prediction
+**Final Model: Tuned XGBoost Classifier**
 
-## Target Variable
+The classification pipeline includes preprocessing and the trained prediction model.
 
-The target variable is `no_show`.
+The target variable represents whether a patient attended or missed an appointment.
 
-It was converted into a numerical binary target:
+- No = 0 (Attended)
+- Yes = 1 (No-show)
 
-```text
-no  → 0 (Attended)
-yes → 1 (No-show)
-```
+A tuned probability threshold of **0.44** was selected to improve no-show detection.
 
-## Class Distribution
+### Final Test Results
 
-| Outcome | Appointments | Percentage |
+| Evaluation Metric | Score |
+|---|---:|
+| Accuracy | 68.28% |
+| Precision | 50.08% |
+| Recall | 76.64% |
+| F1 Score | 60.57% |
+| ROC-AUC | 0.7586 |
+
+Recall is particularly important because the model aims to identify patients who may miss their appointments.
+
+## 6. Demand Analysis
+
+Historical appointment demand was analysed to understand hospital activity patterns.
+
+The analysis includes:
+
+- Daily appointment demand trends.
+- Monthly appointment demand.
+- Appointment demand by weekday.
+- Peak-demand days.
+- Low-demand days.
+- Average and maximum daily demand.
+
+### Demand Overview
+
+| Metric | Result |
+|---|---:|
+| Total appointments | 109,557 |
+| Unique appointment days | 498 |
+| Average daily demand | 219.99 |
+| Maximum daily demand | 1,510 |
+
+## 7. Demand Forecasting
+
+Six forecasting approaches were evaluated using chronological training and testing data.
+
+The dataset was divided into:
+
+- Training records: 398
+- Testing records: 100
+
+### Forecasting Model Comparison
+
+| Forecasting Model | MAE | RMSE |
 |---|---:|---:|
-| Attended | 74,726 | 68.21% |
-| No-show | 34,831 | 31.79% |
+| Naive Forecast | 200.31 | 337.74 |
+| 7-Day Moving Average | 166.17 | 260.93 |
+| Simple Exponential Smoothing | 240.76 | 286.71 |
+| Holt's Linear Trend | 261.08 | 300.24 |
+| Holt-Winters | 253.20 | 313.20 |
+| ARIMA (1,1,1) | 239.39 | 286.85 |
 
-## Feature Engineering
+**Best-performing model: 7-Day Moving Average**
 
-Important engineered features include:
+It achieved the lowest MAE and RMSE among the evaluated forecasting models.
 
-- `age_missing`
-- `appointment_year`
-- `appointment_month`
-- `appointment_day`
-- `appointment_dayofweek`
-- `is_weekend`
-- `time_of_day`
-- `age_group`
+### Forecast Limitation
 
-Categorical variables were encoded using `OneHotEncoder`, while numerical variables were standardized using `StandardScaler`.
+The 30-day forecast covers May 13 to June 11, 2021.
 
-## Models Evaluated
+It is an experimental projection based on historical data ending May 12, 2021. Due to the sharp decline in appointment demand near the end of the dataset, this forecast should not be interpreted as a reliable estimate of current hospital demand.
 
-### Logistic Regression
+## 8. Hospital Resource Planning
 
-| Metric | Score |
-|---|---:|
-| Accuracy | 63.41% |
-| Precision | 44.30% |
-| Recall | 58.73% |
-| F1 Score | 50.51% |
-| ROC-AUC | 0.6622 |
+The Resource Planning module uses historical appointment demand to estimate potential staffing requirements.
 
-### Tuned Random Forest
+Users can adjust the following assumptions:
 
-The final Random Forest model used:
+- Appointments handled per doctor per day.
+- Appointments supported per staff member per day.
 
-- 150 trees
-- Maximum depth of 12
-- Minimum samples split of 10
-- Minimum samples leaf of 5
-- Balanced class weights
+The dashboard calculates estimated staffing requirements for average and peak historical demand.
 
-| Metric | Score |
-|---|---:|
-| Accuracy | 70.70% |
-| Precision | 53.60% |
-| Recall | 58.37% |
-| F1 Score | 55.88% |
-| ROC-AUC | 0.7388 |
+### Example Using Default Assumptions
 
-The tuned Random Forest performed better than Logistic Regression across the reported classification metrics.
+| Resource | Average Day | Peak Day |
+|---|---:|---:|
+| Doctors | 11 | 76 |
+| Support Staff | 8 | 51 |
 
-The tuned model also showed a substantially smaller train-test accuracy gap than the original unrestricted Random Forest, reducing overfitting.
+These are illustrative estimates, not official hospital staffing standards. Actual requirements depend on appointment duration, medical specialty, patient complexity, shifts, staff availability, and hospital policies.
 
----
+## 9. Streamlit Dashboard
 
-# 2. Demand Analysis
+The project includes six interactive pages:
 
-Historical appointment demand was analyzed using the `appointment_date_continuous` field.
+1. **Home** – Project introduction and navigation.
+2. **No-Show Prediction** – Predicts the probability of a patient missing an appointment.
+3. **No-Show Analysis** – Visualises attendance patterns and no-show trends.
+4. **Demand Analysis** – Explores historical appointment demand.
+5. **Demand Forecasting** – Compares forecasting models and displays experimental forecasts.
+6. **Resource Planning** – Estimates staffing requirements using adjustable assumptions.
 
-The analysis examined:
+## 10. Technologies Used
 
-- Daily appointment volume
-- Weekly appointment patterns
-- Monthly appointment trends
-- Seven-day rolling averages
-- Demand distribution
-- High-volume dates and outliers
-- Changes in historical appointment volume
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- XGBoost
+- Statsmodels
+- SciPy
+- Matplotlib
+- Seaborn
+- Plotly
+- Streamlit
+- Joblib
+- Jupyter Notebook
 
-## Key Findings
+## 11. Project Structure
 
-| Metric | Value |
-|---|---:|
-| Historical dates | 498 days |
-| Total appointments | 109,593 |
-| Average daily appointments | 220.07 |
-| Median daily appointments | 126.5 |
-| Maximum daily appointments | 1,512 |
-| Minimum daily appointments | 1 |
+```text
+Medical-Appointment-No-Show/
+│
+├── app.py
+│
+├── pages/
+│   ├── 1_No_Show_Prediction.py
+│   ├── 2_No_Show_Analysis.py
+│   ├── 3_Demand_Analysis.py
+│   ├── 4_Demand_Forecasting.py
+│   └── 5_Resource_Planning.py
+│
+├── data/
+│   ├── Medical_appointment_data.csv
+│   ├── Medical_appointment_data_cleaned.csv
+│   ├── final_daily_demand.csv
+│   └── forecasting_model_comparison.csv
+│
+├── models/
+│   └── medical_no_show_model.pkl
+│
+├── notebooks/
+│   └── Medical_Appointment_No_Show.ipynb
+│
+├── requirements.txt
+│
+└── README.md
+```
 
-Three unusually high-volume dates were identified:
+## 12. Installation and Execution
 
-- October 8, 2020: 974 appointments
-- March 29, 2021: 985 appointments
-- April 2, 2021: 1,512 appointments
+### Step 1: Clone the repository
 
-A substantial decline in recorded appointment volume was observed after April 2, 2021.
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
 
-This pattern was retained for analysis rather than automatically removing the affected dates. The reason for the decline cannot be established from the available dataset.
+### Step 2: Navigate to the project directory
 
----
+```bash
+cd Medical-Appointment-No-Show
+```
 
-# 3. Demand Forecasting
+### Step 3: Create a virtual environment
 
-Time-series forecasting was performed to explore historical appointment demand and compare forecasting approaches.
+```bash
+python -m venv venv
+```
 
-The analysis included:
+### Step 4: Activate the environment
 
-- Daily demand forecasting
-- Weekly demand forecasting
-- Monthly demand forecasting
-- Chronological train-test splitting
-- Naive forecasting
-- Moving Average
-- Simple Exponential Smoothing
-- Holt's Linear Trend
-- Holt-Winters Exponential Smoothing
-- ARIMA
-- SARIMA
-- Model evaluation and comparison
+Windows:
 
-## Forecasting Data
+```bash
+venv\Scripts\activate
+```
 
-The daily demand series contains 498 observations.
-
-A chronological split was used for daily forecasting:
-
-- Training observations: 398
-- Testing observations: 100
-
-Weekly and monthly forecasting were also evaluated using chronological splits.
-
-## Daily Forecast Model Comparison
-
-The daily models were compared using MAE, RMSE, MAPE, and R².
-
-| Model | MAE | RMSE | MAPE | R² |
-|---|---:|---:|---:|---:|
-| Naive | 200.34 | 337.85 | 494.90 | -0.41 |
-| Moving Average | 282.04 | 316.85 | 7183.31 | -0.24 |
-| SES | 240.85 | 286.84 | 5076.15 | -0.02 |
-| Holt | 261.18 | 300.39 | 6031.66 | -0.12 |
-| Holt-Winters | 253.33 | 313.39 | 7555.56 | -0.22 |
-| ARIMA | 234.95 | 287.45 | 4608.68 | -0.02 |
-| SARIMA | 172.25 | 312.65 | 82.95 | -0.21 |
-
-SARIMA achieved the lowest daily MAE and MAPE among the evaluated models. SES achieved the lowest RMSE and the best R².
-
-However, all daily models produced negative R² values, indicating limited forecasting performance relative to a test-set mean baseline.
-
-## Weekly and Monthly Forecasting
-
-Weekly and monthly demand were also evaluated using Naive, SES, Holt, and Holt-Winters forecasting methods.
-
-The Naive model performed best among the evaluated weekly and monthly models based on MAE.
-
-Monthly evaluation was based on a particularly small test sample, so the results should be interpreted cautiously.
-
-## Forecasting Limitations
-
-- Historical appointment volume contains a substantial decline after April 2, 2021.
-- The dataset covers only January 2020 to May 2021.
-- Daily and weekly forecasting metrics indicate limited predictive performance.
-- Monthly evaluation contains only four test observations.
-- MAPE can become extremely large when actual demand values are very small.
-- Forecasts should be treated as exploratory historical estimates, not reliable estimates of present-day healthcare demand.
-
-The forecasting analysis demonstrates the application of time-series methods and model evaluation rather than a validated operational forecasting system.
-
---
-# 4. Streamlit Application
-
-An interactive Streamlit dashboard was developed to bring the project's analytical findings together in one application.
-
-The dashboard contains six sections:
-
-| Section | Purpose |
-|---|---|
-| Home | Project overview and key information |
-| No Show Prediction | Predict no-show probability and risk category for an appointment |
-| No Show Analysis | Explore historical attendance patterns |
-| Demand Analysis | Examine daily, weekly, and monthly appointment demand |
-| Demand Forecasting | Explore historical forecasts and model comparisons |
-| Resource Planning | Support healthcare resource and capacity planning through analytical insights |
-
-The prediction interface loads the saved Random Forest model, preprocessing pipeline, and feature configuration.
-
-## Run the Application
-
-Install the required packages:
+### Step 5: Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Run the Streamlit dashboard:
+### Step 6: Run the Streamlit application
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
----
+The dashboard will open in your default web browser.
 
-# 5. Repository Structure
+## 13. Key Learnings
 
-```text
-Medical-Appointment-No-Show/
-│
-├── .streamlit/
-│   └── config.toml
-│
-├── models/
-│   ├── medical_no_show_model.pkl
-│   ├── medical_no_show_preprocessor.pkl
-│   └── medical_no_show_features.pkl
-│
-├── data/
-│   ├── final_daily_demand.csv
-│   └── forecasting_model_comparison.csv
-│
-├── notebooks/
-│   ├── medical_appointment_analysis.ipynb
-│   └── Medical_Appointment_Demand_Forecasting.ipynb
-│
-├── archive/
-│   ├── app_old.py
-│   ├── pages_backup/
-│   └── business cases/
-│
-├── app.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+- Data cleaning and preprocessing.
+- Exploratory Data Analysis.
+- Classification model development and evaluation.
+- Probability threshold tuning.
+- Time series forecasting and model comparison.
+- Interactive dashboard development using Streamlit.
+- Translating analytical results into resource planning estimates.
 
-The original raw dataset is not included in the public repository.
+## 14. Limitations
 
----
+- The prediction model is based on historical appointment data and may not generalise to every hospital.
+- Forecasting results are affected by the sharp demand decline near the end of the available dataset.
+- Resource estimates use simplified appointment-capacity assumptions.
+- The project is intended for analytical and educational purposes, not direct clinical or operational decision-making.
 
-# 6. Technologies Used
+## 15. Conclusion
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- SciPy
-- Scikit-learn
-- Statsmodels
-- Joblib
-- Streamlit
-- Jupyter Notebook
+This project demonstrates an end-to-end data science workflow combining machine learning, exploratory data analysis, time series forecasting, and interactive dashboard development.
 
----
+It provides an integrated view of patient no-show prediction, historical appointment demand, experimental forecasting, and illustrative hospital resource planning.
 
-# 7. Key Skills Demonstrated
-
-### Data Analysis
-
-- Data cleaning
-- Missing-value handling
-- Duplicate removal
-- Exploratory Data Analysis
-- Univariate and bivariate analysis
-- GroupBy analysis
-- Feature engineering
-
-### Statistics
-
-- Chi-square hypothesis testing
-- P-values
-- Association analysis
-- Statistical interpretation
-
-### Machine Learning
-
-- Train-test split
-- Stratified sampling
-- One-hot encoding
-- Feature scaling
-- Logistic Regression
-- Random Forest
-- Hyperparameter tuning
-- Class imbalance handling
-- Confusion matrix
-- Precision
-- Recall
-- F1 score
-- ROC-AUC
-- Overfitting analysis
-
-### Time-Series Analysis
-
-- Chronological train-test split
-- Naive forecasting
-- Moving Average
-- Simple Exponential Smoothing
-- Holt's Linear Trend
-- Holt-Winters Exponential Smoothing
-- ARIMA
-- SARIMA
-- Log transformation
-- MAE
-- RMSE
-- MAPE
-- R²
-
-### Deployment
-
-- Streamlit dashboard development
-- Saved ML model
-- Saved preprocessing pipeline
-- Prediction interface
-- Multi-section dashboard
-
----
-
-# 8. Important Limitations
-
-- The dataset represents a historical period from 2020 to 2021.
-- Historical patterns may not represent current healthcare demand.
-- The model predicts statistical risk and does not determine why an individual patient may miss an appointment.
-- Weather relationships represent associations rather than causal effects.
-- Health-related variables require careful privacy, fairness, and governance considerations.
-- Revenue loss could not be calculated because appointment prices and actual revenue data were not provided.
-- Geographic analysis is limited by the quality and structure of the `place` field.
-- Staffing recommendations should consider operational factors beyond historical appointment volume.
-- Demand forecasting performance is limited by the historical data pattern and small evaluation samples.
-
----
-
-# 9. Conclusion
-
-This project demonstrates an end-to-end Data Science workflow, starting with historical healthcare appointment data and progressing through data preparation, statistical analysis, machine learning, demand forecasting, business analytics, and deployment.
-
-The six-section Streamlit dashboard brings together appointment-level no-show prediction, attendance analysis, demand analysis, forecasting, and resource planning.
-
-The seven business cases demonstrate how analytical findings can be translated into practical healthcare planning scenarios involving patient engagement, staffing, appointment capacity, geographic resources, weather adaptation, health-based segmentation, and specialty demand planning.
-
-The project highlights how data science can support evidence-based decision-making in healthcare operations while recognizing the limitations of historical data and predictive models.
+**Project Title:** Medical Appointment No-Show Prediction & Demand Forecasting
