@@ -225,6 +225,9 @@ The project includes six interactive pages:
 - NumPy
 - Scikit-learn
 - XGBoost
+- CatBoost
+- LightGBM
+- Prophet
 - Statsmodels
 - SciPy
 - Matplotlib
@@ -252,7 +255,9 @@ Medical-Appointment-No-Show/
 │   ├── Medical_appointment_data.csv
 │   ├── Medical_appointment_data_cleaned.csv
 │   ├── final_daily_demand.csv
-│   └── forecasting_model_comparison.csv
+│   ├── forecasting_model_comparison.csv
+│   ├── forecasting_rolling_model_comparison.csv
+│   └── forecasting_fixed_horizon_model_comparison.csv
 │
 ├── models/
 │   └── medical_no_show_model.pkl
