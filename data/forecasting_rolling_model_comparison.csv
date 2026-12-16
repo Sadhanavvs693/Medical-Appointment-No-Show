@@ -1,0 +1,8 @@
+
+Model,Forecasting_Strategy,MAE,RMSE,MAPE_Percent,WAPE_Percent,R2
+7-Day Moving Average,Rolling one-day-ahead,192.01,247.44,570.24,62.84,0.1276
+Seasonal Naive,Rolling one-day-ahead,179.49,275.20,102.10,58.74,-0.0791
+XGBoost Regressor,Rolling one-day-ahead,153.77,240.73,368.85,50.32,0.1743
+Random Forest Regressor,Rolling one-day-ahead,150.79,234.25,297.73,49.35,0.2181
+CatBoost Regressor,Rolling one-day-ahead,157.43,242.60,439.31,51.52,0.1614
+LightGBM Regressor,Rolling one-day-ahead,159.99,246.64,468.22,52.36,0.1332
