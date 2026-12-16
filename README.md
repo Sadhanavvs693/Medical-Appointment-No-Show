@@ -275,7 +275,7 @@ Medical-Appointment-No-Show/
 ### Step 1: Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Sadhanavvs693/Medical-Appointment-No-Show.git
 ```
 
 ### Step 2: Navigate to the project directory
