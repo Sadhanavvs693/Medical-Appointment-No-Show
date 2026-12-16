@@ -3,9 +3,10 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+import datetime
 
 st.set_page_config(
-    page_title="Medical Appointment No-Show Prediction & Demand Forecasting",
+    page_title="No-Show Prediction",
     page_icon="🏥",
     layout="wide"
 )
@@ -78,7 +79,6 @@ with col2:
     Scholarship = st.checkbox("Scholarship recipient")
 
 
-
 st.divider()
 
 st.subheader("3. Appointment Details")
@@ -93,20 +93,14 @@ with col1:
         value=10
     )
 
-    appointment_year = st.selectbox("Appointment Year", [2020, 2021])
-    appointment_month = st.selectbox("Appointment Month", list(range(1, 13)))
-
-with col2:
-    appointment_day = st.number_input(
-        "Appointment Day",
-        min_value=1,
-        max_value=31,
-        value=15
-    )
+    appointment_date = st.date_input(
+    "Appointment Date",
+    value=datetime.date(2020, 1, 15),
+    min_value=datetime.date(2020, 1, 1),
+    max_value=datetime.date(2021, 5, 12)
+)
 
     SMS_received = st.checkbox("SMS reminder received")
-
-
 
 st.divider()
 
@@ -142,13 +136,9 @@ rainy_day_before = st.checkbox("It rained on the previous day")
 
 # Automatically calculated features
 
-import datetime
-
-appointment_date = datetime.date(
-    appointment_year,
-    appointment_month,
-    appointment_day
-)
+appointment_year = appointment_date.year
+appointment_month = appointment_date.month
+appointment_day = appointment_date.day
 
 appointment_dayofweek = appointment_date.weekday()
 is_weekend = int(appointment_dayofweek >= 5)

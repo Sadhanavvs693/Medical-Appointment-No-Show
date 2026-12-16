@@ -2,12 +2,12 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Medical Appointment No-Show Prediction & Demand Forecasting",
+    page_title="Medical Appointment Analytics",
     page_icon="🏥",
     layout="wide"
 )
 
-st.title("🏥 Medical Appointment No-Show Prediction & Demand Forecasting")
+st.title("🏥 Medical Appointment No-Show Prediction")
 st.subheader("Healthcare Analytics and Demand Forecasting")
 
 st.markdown("""

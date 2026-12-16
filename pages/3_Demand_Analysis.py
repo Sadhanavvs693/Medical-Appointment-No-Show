@@ -3,7 +3,7 @@ import pandas as pd
 import os
 
 st.set_page_config(
-    page_title="Medical Appointment No-Show Prediction & Demand Forecasting",
+    page_title="Demand Analysis",
     page_icon="📈",
     layout="wide"
 )
