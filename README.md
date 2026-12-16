@@ -105,14 +105,12 @@ The analysis includes:
 
 ## 7. Demand Forecasting
 
-Six forecasting approaches were evaluated using chronological training and testing data.
+### 7.1 Initial Demand Forecasting Experiment (Original Dataset Period)
 
-The dataset was divided into:
+The initial experiment used the original daily demand series covering the full available appointment period through May 12, 2021. Six forecasting approaches were evaluated using a chronological split.
 
 - Training records: 398
 - Testing records: 100
-
-### Forecasting Model Comparison
 
 | Forecasting Model | MAE | RMSE |
 |---|---:|---:|
@@ -123,15 +121,71 @@ The dataset was divided into:
 | Holt-Winters | 253.20 | 313.20 |
 | ARIMA (1,1,1) | 239.39 | 286.85 |
 
-**Best-performing model: 7-Day Moving Average**
+**Best model in this initial experiment: 7-Day Moving Average.** It achieved the lowest MAE and RMSE among these six models.
 
-It achieved the lowest MAE and RMSE among the evaluated forecasting models.
+The original 30-day forecast covers May 13 to June 11, 2021. It is an experimental projection based on historical data ending May 12, 2021, and should not be interpreted as a reliable estimate of current hospital demand.
 
-### Forecast Limitation
+### 7.2 Additional Forecasting Research (January 2020 – April 2, 2021)
 
-The 30-day forecast covers May 13 to June 11, 2021.
+A separate experiment was conducted using data from January 1, 2020 to April 2, 2021. Records after April 2, 2021 were excluded for this experiment because the later part of the original series showed a sharp change in demand. The reason for that change has not been established; therefore, the cutoff is an analytical choice, not a confirmed explanation of the underlying data.
 
-It is an experimental projection based on historical data ending May 12, 2021. Due to the sharp decline in appointment demand near the end of the dataset, this forecast should not be interpreted as a reliable estimate of current hospital demand.
+After filtering and removing exact duplicate records, the updated daily series contained **458 calendar days**, with no missing dates.
+
+A chronological split was used:
+
+| Dataset | Days | Period |
+|---|---:|---|
+| Training | 366 | January 1 – December 31, 2020 |
+| Testing | 92 | January 1 – April 2, 2021 |
+
+#### Feature Engineering
+
+For the machine learning regression experiments, the following predictors were created:
+
+- Calendar features: day of week, month, and weekend indicator.
+- Lag features: demand from 1, 7, and 14 days earlier.
+- Rolling features: previous 7-day and 14-day average demand.
+
+After creating lag and rolling features and removing rows without sufficient history, the feature dataset contained 444 rows. The resulting training and testing sets contained 352 and 92 rows, respectively.
+
+#### Rolling One-Day-Ahead Model Comparison
+
+The machine learning models were evaluated using a **rolling one-day-ahead** strategy. As the test period progresses, the actual demand from the previous day is available as historical input for the next day's prediction.
+
+| Model | MAE | RMSE | MAPE | WAPE | R² |
+|---|---:|---:|---:|---:|---:|
+| 7-Day Moving Average | 192.01 | 247.44 | 570.24% | 62.84% | 0.1276 |
+| Seasonal Naive | 179.49 | 275.20 | 102.10% | 58.74% | -0.0791 |
+| XGBoost Regressor | 153.77 | 240.73 | 368.85% | 50.32% | 0.1743 |
+| **Random Forest Regressor** | **150.79** | **234.25** | **297.73%** | **49.35%** | **0.2181** |
+| CatBoost Regressor | 157.43 | 242.60 | 439.31% | 51.52% | 0.1614 |
+| LightGBM Regressor | 159.99 | 246.64 | 468.22% | 52.36% | 0.1332 |
+
+**Best model among the rolling models tested: Random Forest Regressor**, based on the lowest MAE and RMSE and the highest R² in this comparison. Its performance was only modestly better than XGBoost.
+
+#### Fixed 92-Day Forecast Model Comparison
+
+Classical forecasting models were also evaluated by generating a fixed 92-day forecast from the training period. These results use a different forecasting protocol from the rolling one-day-ahead machine learning experiment and **should not be ranked directly against the rolling models above**.
+
+| Model | MAE | RMSE | MAPE | WAPE | R² |
+|---|---:|---:|---:|---:|---:|
+| Holt-Winters | 253.05 | 351.66 | 241.51% | 82.81% | -0.7621 |
+| ARIMA (1,1,1) | 256.12 | 358.26 | 174.69% | 83.82% | -0.8289 |
+| SARIMA (1,1,1)(1,1,1,7) | 248.27 | 345.50 | 216.26% | 81.25% | -0.7009 |
+| Prophet | 247.45 | 343.87 | 221.80% | 80.98% | -0.6849 |
+
+#### Forecasting Targets and Findings
+
+The forecasting research targets were:
+
+- MAPE below 20%.
+- R² above 0.65.
+
+The best rolling model, Random Forest, recorded **MAPE of 297.73%** and **R² of 0.2181**. Therefore, **neither forecasting target was achieved**. Its WAPE was 49.35%, which also indicates substantial aggregate prediction error.
+
+MAPE is particularly sensitive when actual daily demand is very small. In the 92-day test period, four days had fewer than 10 appointments. WAPE provides a more stable aggregate percentage error in this situation, but the observed WAPE also remains high. The test period additionally contains substantial variation and sharp demand spikes, which make accurate forecasting difficult.
+
+The original experiment and this additional research use different data periods and evaluation setups. Their results are documented separately to avoid mixing incomparable results.
 
 ## 8. Hospital Resource Planning
 
@@ -171,6 +225,9 @@ The project includes six interactive pages:
 - NumPy
 - Scikit-learn
 - XGBoost
+- CatBoost
+- LightGBM
+- Prophet
 - Statsmodels
 - SciPy
 - Matplotlib
@@ -198,7 +255,9 @@ Medical-Appointment-No-Show/
 │   ├── Medical_appointment_data.csv
 │   ├── Medical_appointment_data_cleaned.csv
 │   ├── final_daily_demand.csv
-│   └── forecasting_model_comparison.csv
+│   ├── forecasting_model_comparison.csv
+│   ├── forecasting_rolling_model_comparison.csv
+│   └── forecasting_fixed_horizon_model_comparison.csv
 │
 ├── models/
 │   └── medical_no_show_model.pkl
@@ -216,7 +275,7 @@ Medical-Appointment-No-Show/
 ### Step 1: Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Sadhanavvs693/Medical-Appointment-No-Show.git
 ```
 
 ### Step 2: Navigate to the project directory

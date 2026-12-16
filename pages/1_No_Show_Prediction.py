@@ -92,7 +92,6 @@ with col1:
         max_value=18,
         value=10
     )
-
     appointment_date = st.date_input(
     "Appointment Date",
     value=datetime.date(2020, 1, 15),
